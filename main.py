@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
-"""The Solana One-Liner Open entry.
+"""The Solana One-Liner Open - entry.
 
-Writes a single one-line pitch for the Solana network to
-/output/entry.txt. The line is a fixed, deterministic string: it
-pitches what the network itself does well (near-instant, near-free
-money movement across borders) to someone who has never used it,
-with no mention of any coin, price, or return.
+Writes the one-liner to /output/entry.txt with no trailing newline.
+Deterministic: same line, same bytes, every run.
 """
 
 import os
@@ -13,11 +10,23 @@ import os
 LINE = "Send money home on Solana and it lands before your mom finishes saying hello."
 
 
-def main() -> None:
-    output_dir = "/output"
-    os.makedirs(output_dir, exist_ok=True)
-    with open(os.path.join(output_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(LINE)
+def validate_line(line):
+    """Gate 1-200 chars: the line must be a real one-liner, not empty."""
+    assert isinstance(line, str), "line must be a string"
+    assert 1 <= len(line) <= 200, "line must be 1-200 characters"
+    assert line.strip(), "line must not be whitespace only"
+    return line
+
+
+def build_output():
+    """Return the validated entry bytes payload (no trailing newline)."""
+    return validate_line(LINE)
+
+
+def main():
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+        f.write(build_output())
 
 
 if __name__ == "__main__":
